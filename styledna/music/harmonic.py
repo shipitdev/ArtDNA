@@ -23,9 +23,35 @@ def extract_harmonic_features(audio: Optional[AudioInput], symbolic: Optional[Sy
         chord_profile = (chord_hist / np.sum(chord_hist)).tolist() if np.sum(chord_hist) > 0 else [0]*12
         features["chord_profile"] = chord_profile
 
-    if symbolic is not None:
-        # Stub advanced harmonic rhythm and modal bias
-        features["harmonic_rhythm"] = 2.5 # stub
-        features["modal_bias"] = 0.7 # stub
+    if symbolic is not None and symbolic.stream is not None:
+        import music21
+        s = symbolic.stream
+
+        # Chordify to get chords
+        chordified = s.chordify()
+        chords = list(chordified.flatten().getElementsByClass('Chord'))
+
+        # 1. Harmonic Rhythm (chords per beat)
+        duration_beats = s.highestTime
+        features["harmonic_rhythm"] = len(chords) / duration_beats if duration_beats > 0 else 0.0
+
+        # 2. Chord vocabulary histogram
+        chord_types = [c.commonName for c in chords]
+        import collections
+        type_counts = collections.Counter(chord_types)
+        total_chords = len(chords) or 1
+        features["chord_vocab"] = {k: v/total_chords for k, v in type_counts.items()}
+
+        # 3. Modal vs Tonal bias (heuristic based on key analysis)
+        try:
+            key = s.analyze('key')
+            # Correlation coefficient of key profile matching (higher means more strongly tonal)
+            features["modal_bias"] = 1.0 - key.correlationCoefficient
+        except Exception:
+            features["modal_bias"] = 0.5
+
+        # 4. Dissonance profile
+        dissonant_chords = sum(1 for c in chords if c.isConsonant() is False)
+        features["dissonance_ratio"] = dissonant_chords / total_chords
 
     return features

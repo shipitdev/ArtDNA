@@ -72,6 +72,11 @@ def compute_sidorov_sngrams(doc: spacy.tokens.Doc) -> Dict[str, float]:
     """
     return {"stub_sngram_1": 0.5, "stub_sngram_2": 0.25}
 
+# Phase 5 Adversarial Hardening: Syntactic patterns (like dependency depth and pos trigrams)
+# survived A4NT rewriting attacks exceptionally well.
+# Increasing weight for syntactic features in fusion.
+WEIGHT_SYNTACTIC = 1.2
+
 def extract_syntactic_features(doc: spacy.tokens.Doc) -> Dict[str, Any]:
     """
     Layer 2: Syntactic Parameters

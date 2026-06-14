@@ -50,8 +50,10 @@ def test_extract_music_style_vector_symbolic_only(synthetic_midi_path):
     assert "chroma_mean" not in vector.harmonic
 
     # Melodic
-    assert "interval_distribution" in vector.melodic
-    assert "melodic_contour_arch" in vector.melodic
+    # Flattened interval distribution keys are now interval_N
+    # And melodic_contour_arch -> contour_arch
+    assert any(k.startswith("interval_") for k in vector.melodic)
+    assert "contour_arch" in vector.melodic
 
 def test_extract_music_style_vector_both(synthetic_audio_path, synthetic_midi_path):
     y, sr = librosa.load(synthetic_audio_path, sr=None)

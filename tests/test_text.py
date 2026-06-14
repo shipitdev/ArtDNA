@@ -69,3 +69,23 @@ def test_stub_types_and_shapes(sample_text):
     for k, v in sngrams.items():
         assert isinstance(k, str)
         assert isinstance(v, float)
+
+from styledna.text.distance import compute_burrows_cosine_delta
+
+def test_burrows_cosine_delta(sample_text):
+    vector1 = extract_text_style_vector(sample_text)
+
+    # Identical vectors should have distance 0 (or very close)
+    dist = compute_burrows_cosine_delta(vector1, vector1)
+    assert dist < 1e-6
+
+    # Create a vector with entirely different function word frequencies
+    from styledna.core.types import StyleVector
+    from copy import deepcopy
+    vector2 = deepcopy(vector1)
+
+    # Scramble the function words
+    vector2.lexical["function_words"] = {"the": 0.0, "and": 0.0, "of": 0.0}
+
+    dist_diff = compute_burrows_cosine_delta(vector1, vector2)
+    assert dist_diff > 0.0

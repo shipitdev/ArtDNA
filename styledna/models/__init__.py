@@ -1,3 +1,4 @@
-from .comparator import DistanceComparator, Authenticator
+from .authenticator import Authenticator
+from .providers import DeBERTaProvider
 
-__all__ = ["DistanceComparator", "Authenticator"]
+__all__ = ["Authenticator", "DeBERTaProvider"]

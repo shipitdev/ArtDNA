@@ -1,3 +1,3 @@
-from .main import StyleDNAAPI
+from .main import app
 
-__all__ = ["StyleDNAAPI"]
+__all__ = ["app"]
